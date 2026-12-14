@@ -278,15 +278,6 @@
   }
   var basePath = new URL("./", document.baseURI).pathname;
   var storageKey = (name) => basePath === "/" ? name : name + ":" + basePath;
-  function getAddresses() {
-    try {
-      return JSON.parse(
-        sessionStorage.getItem(storageKey("k6.addresses")) || "[]"
-      ).map(address);
-    } catch {
-      return [];
-    }
-  }
 
   // src/schema.js
   var profiles = {
@@ -1832,7 +1823,46 @@
 
   // src/client-identity.js
   var STORAGE = storageKey("k6.client.v1");
+  var SERVER_PREFIX = storageKey("k6.server.v1") + "|";
   var identity;
+  function loadServers() {
+    const runners = {};
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (!key.startsWith(SERVER_PREFIX)) continue;
+        const url = key.slice(SERVER_PREFIX.length);
+        try {
+          const pin = localStorage.getItem(key);
+          if (address(url) === url && (pin === "" || /^[a-f0-9]{64}$/.test(pin)))
+            runners[url] = pin;
+        } catch {
+        }
+      }
+    } catch {
+    }
+    return runners;
+  }
+  function migrateAddresses() {
+    var _a;
+    const legacy = storageKey("k6.addresses");
+    try {
+      const urls = JSON.parse(sessionStorage.getItem(legacy));
+      if (!Array.isArray(urls)) return;
+      for (const value of urls) {
+        let url;
+        try {
+          url = address(value);
+        } catch {
+          continue;
+        }
+        if (localStorage.getItem(SERVER_PREFIX + url) === null)
+          localStorage.setItem(SERVER_PREFIX + url, identity.runners[url] || "");
+        (_a = identity.runners)[url] ?? (_a[url] = "");
+      }
+      sessionStorage.removeItem(legacy);
+    } catch {
+    }
+  }
   function persist() {
     try {
       sessionStorage.setItem(STORAGE, JSON.stringify(identity));
@@ -1862,20 +1892,39 @@
       identity = { tab: crypto.randomUUID(), keys: {} };
       if (navigator.locks) await lockTab(identity.tab);
     }
+    identity.runners = { ...loadServers(), ...identity.runners };
+    migrateAddresses();
     persist();
   }
+  var getAddresses = () => Object.keys(identity.runners);
   var clientCode = (url) => identity.keys[url];
   function rememberClient(url, code) {
     if (code) identity.keys[url] = code;
     else delete identity.keys[url];
     persist();
   }
-  var knownIdentity = (url) => identity.runners?.[url];
-  function rememberIdentity(url, pin) {
-    identity.runners || (identity.runners = {});
-    if (pin) identity.runners[url] = pin;
-    else delete identity.runners[url];
+  var knownIdentity = (url) => identity.runners[url];
+  function saveServer(url, pin, moved) {
+    for (const old of moved) delete identity.runners[old];
+    identity.runners[url] = pin || "";
     persist();
+    try {
+      localStorage.setItem(SERVER_PREFIX + url, pin || "");
+      for (const old of moved) localStorage.removeItem(SERVER_PREFIX + old);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function removeServer(url) {
+    delete identity.runners[url];
+    persist();
+    try {
+      localStorage.removeItem(SERVER_PREFIX + url);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   // src/results.jsx
@@ -3097,15 +3146,6 @@
       if (!old[url]) return old;
       return { ...old, [url]: fn(old[url]) };
     });
-    useEffect5(() => {
-      try {
-        sessionStorage.setItem(
-          storageKey("k6.addresses"),
-          JSON.stringify(Object.keys(serverMap))
-        );
-      } catch {
-      }
-    }, [Object.keys(serverMap).join("|")]);
     useEffect5(
       () => () => {
         for (const ctrl of controllers.values()) ctrl.abort();
@@ -3204,9 +3244,12 @@
         controllers.delete(old);
         closeLink(serverMap[old]?.token);
         rememberClient(old, null);
-        rememberIdentity(old, null);
       }
-      rememberIdentity(url, pin);
+      if (!saveServer(url, pin, moved))
+        setNotice(tr(
+          "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E. \u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u0432.",
+          "Connected. The browser could not save the server list."
+        ));
       rememberClient(url, session.clientKey);
       controllers.get(url)?.abort();
       closeLink(serverMap[url]?.token);
@@ -3256,7 +3299,11 @@
       setDrafts((ds) => ds.filter((d) => d.server !== url));
     }
     function forget(url) {
-      rememberIdentity(url, null);
+      if (!removeServer(url))
+        setNotice(tr(
+          "\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0430\u0434\u0440\u0435\u0441 \u0438\u0437 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u043E\u0433\u043E \u0441\u043F\u0438\u0441\u043A\u0430.",
+          "The browser could not remove the saved address."
+        ));
       rememberClient(url, null);
       clearPrivateDrafts(url);
       controllers.get(url)?.abort();

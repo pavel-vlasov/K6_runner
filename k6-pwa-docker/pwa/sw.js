@@ -1,6 +1,6 @@
 const scopePath = new URL(self.registration.scope).pathname;
 const cachePrefix = "k6-run-console-shell-" + encodeURIComponent(scopePath) + ":";
-const CACHE = cachePrefix + "v10";
+const CACHE = cachePrefix + "v11";
 const shell = [
   "./",
   "./index.html",
