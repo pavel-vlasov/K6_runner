@@ -40,19 +40,7 @@ Grafana k6 **v1.8.0** is included in the Runner image.
 
 Navigate to the `k6-runner-docker` directory and initialize the configuration.
 
-**Windows (PowerShell)**
-
-```powershell
-.\docker\setup.ps1
-```
-
-**Linux / macOS**
-
-```bash
-bash docker/setup.sh
-```
-
-Set a password of at least 12 characters.
+Set a password of at least 12 characters in `k6-runner-docker\docker\private\runner-password.txt`.
 
 Edit the generated `.env` file and configure the allowed API and OAuth origins.
 
