@@ -1,0 +1,39 @@
+name: k6-run-console-ui
+services:
+  pwa:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PWA_PORT:-8780}:8780"
+    environment:
+      K6_CONSOLE_PUBLIC_PORT: "${PWA_PORT:-8780}"
+    volumes:
+      - ui-pins:/var/lib/k6-ui
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import http.client,os;
+          c=http.client.HTTPConnection("127.0.0.1",8780,timeout=2);
+          port=os.environ["K6_CONSOLE_PUBLIC_PORT"];
+          c.request("GET","/index.html",headers={"Host":"127.0.0.1"+(":"+port if port!="80" else "")});
+          raise SystemExit(c.getresponse().status!=200 or not os.access(os.environ["K6_CONSOLE_STATE_DIR"],os.W_OK))
+      interval: 15s
+      timeout: 4s
+      start_period: 5s
+      retries: 3
+volumes:
+  ui-pins:

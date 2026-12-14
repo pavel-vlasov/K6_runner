@@ -1,0 +1,63 @@
+name: k6-runner
+services:
+  runner:
+    build: .
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${RUNNER_BIND_IP:-0.0.0.0}:${RUNNER_PUBLISHED_PORT:-8443}:8443"
+    environment:
+      RUNNER_PUBLIC_IP: "${RUNNER_PUBLIC_IP:?Set RUNNER_PUBLIC_IP in .env}"
+      RUNNER_TARGET_ORIGINS: "${RUNNER_TARGET_ORIGINS:?Set RUNNER_TARGET_ORIGINS in .env}"
+      RUNNER_PWA_ORIGINS: "${RUNNER_PWA_ORIGINS:-http://127.0.0.1:8780,http://localhost:8780}"
+      RUNNER_SLOTS: "${RUNNER_SLOTS:-4}"
+      RUNNER_MAX_VUS: "${RUNNER_MAX_VUS:-250}"
+      RUNNER_LOG_MIB: "${RUNNER_LOG_MIB:-256}"
+      RUNNER_STOP_TIMEOUT: "${RUNNER_STOP_TIMEOUT:-10}"
+      RUNNER_SESSION_HOURS: "${RUNNER_SESSION_HOURS:-8}"
+      RUNNER_TLS_GENERATION: "${RUNNER_TLS_GENERATION:-1}"
+    volumes:
+      - runner-tls:/var/lib/k6-runner
+      - type: bind
+        source: "${RUNNER_PASSWORD_SOURCE:-./docker/private/runner-password.txt}"
+        target: /run/secrets/runner_password
+        read_only: true
+        bind:
+          create_host_path: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stop_grace_period: "${RUNNER_CONTAINER_GRACE:-40s}"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import http.client,ssl;
+          c=http.client.HTTPSConnection("127.0.0.1",8443,context=ssl._create_unverified_context(),timeout=2);
+          c.request("GET","/api/v1/health");
+          raise SystemExit(c.getresponse().status != 401)
+      interval: 20s
+      timeout: 4s
+      start_period: 8s
+      retries: 3
+
+  demo-api:
+    profiles: ["demo"]
+    image: python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+    command: ["python", "-B", "/opt/demo_api.py", "--bind", "0.0.0.0"]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    volumes:
+      - ./tests/demo_api.py:/opt/demo_api.py:ro
+
+volumes:
+  runner-tls:

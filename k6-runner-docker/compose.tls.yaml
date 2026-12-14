@@ -1,0 +1,15 @@
+# Optional overlay for an existing PEM certificate and private key.
+services:
+  runner:
+    environment:
+      RUNNER_TLS_CERT_FILE: /run/secrets/runner_cert
+      RUNNER_TLS_KEY_FILE: /run/secrets/runner_key
+    secrets:
+      - runner_cert
+      - runner_key
+
+secrets:
+  runner_cert:
+    file: "${RUNNER_CERT_SOURCE:-./docker/private/server.crt}"
+  runner_key:
+    file: "${RUNNER_KEY_SOURCE:-./docker/private/server.key}"

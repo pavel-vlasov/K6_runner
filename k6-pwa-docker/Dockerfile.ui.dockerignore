@@ -1,0 +1,11 @@
+**
+!Dockerfile.ui
+!requirements-ui.txt
+!serve_ui.py
+!pair_bridge.py
+!runner/
+runner/**
+!runner/__init__.py
+!runner/pair_wire.py
+!pwa/
+!pwa/**

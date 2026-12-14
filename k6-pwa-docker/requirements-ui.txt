@@ -1,0 +1,2 @@
+cryptography==50.0.0
+opaque-ke-py==0.1.2

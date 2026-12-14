@@ -1,0 +1,432 @@
+.result-tabs {
+  gap: 25px;
+  border-bottom: 1px solid var(--line);
+  margin-top: 16px;
+}
+.result-tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: #666c81;
+  gap: 8px;
+  padding: 12px 5px 13px;
+  font-size: 14px;
+  margin-bottom: -1px;
+}
+.result-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--purple);
+  color: #6033d0;
+}
+.result-tabs button:hover:not(:disabled) {
+  background: #f8f6ff;
+}
+.run-results .toolbar {
+  justify-content: space-between;
+  margin: 18px 0 16px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.run-results .toolbar button {
+  font-size: 13px;
+  padding: 7px 12px;
+  line-height: 20px;
+}
+.run-results .toolbar button.save {
+  gap: 4px;
+}
+.run-results .save svg {
+  margin-right: 3px;
+}
+.run-results .buttons {
+  gap: 9px;
+}
+.run-results .switch {
+  border-radius: 9px;
+  background: #f2f3f8;
+  padding: 3px;
+  gap: 2px;
+}
+.run-results .switch button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--quiet);
+  padding: 5px 13px;
+  border-radius: 7px;
+}
+.run-results .switch button[aria-pressed="true"] {
+  background: white;
+  border-color: #e0e0ec;
+  color: var(--violet);
+  box-shadow: 0 1px 3px #35335512;
+}
+.run-results .numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 11px;
+  background: #f6f7fb;
+  padding: 17px 0;
+}
+.run-results .numbers > div {
+  padding: 0 20px;
+}
+.run-results .numbers > div + div {
+  border-left: 1px solid #dedfeb;
+}
+.run-results .numbers small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+.run-results .numbers strong {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -0.025em;
+  margin-top: 4px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.run-results .numbers em {
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-style: normal;
+}
+.run-results .good,
+.run-results .passed {
+  color: #107854;
+}
+.run-results .accent {
+  color: #6033d0;
+}
+.run-results .bad {
+  color: #b4314c;
+}
+.run-results .block {
+  padding: 0;
+  border: 0;
+  margin: 20px 0 0;
+}
+.run-results .block summary {
+  gap: 7px;
+  cursor: pointer;
+  list-style: none;
+  padding: 0 0 10px;
+}
+.run-results .block summary::-webkit-details-marker {
+  display: none;
+}
+.run-results .block summary > svg {
+  color: var(--quiet);
+}
+.run-results .block:not([open]) summary > svg {
+  transform: rotate(-90deg);
+}
+.run-results .block summary > span {
+  font-size: 13px;
+  margin-left: auto;
+  color: var(--quiet);
+  font-weight: 500;
+}
+.run-results .block h3,
+.run-results .toolbar h3 {
+  font-size: 16px;
+}
+.run-results .passed {
+  gap: 6px;
+  font-weight: 500;
+  justify-content: flex-end;
+}
+.run-results .passed i {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #dff5e9;
+  width: 17px;
+  height: 17px;
+}
+.run-results .passed i svg {
+  stroke-width: 2.6;
+}
+.run-results .grid-wrap {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: auto;
+}
+.run-results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.run-results th,
+.run-results td {
+  text-align: right;
+  font-weight: 400;
+  padding: 9px 14px;
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.run-results thead th {
+  background: #f7f8fb;
+  color: #626880;
+  font-size: 13px;
+  font-weight: 600;
+}
+.run-results tbody tr {
+  border-top: 1px solid #e8e9f1;
+}
+.run-results tbody th,
+.run-results td code {
+  font:
+    13px ui-monospace,
+    Consolas,
+    "Liberation Mono",
+    monospace;
+}
+.run-results tbody th {
+  color: #30374e;
+}
+.run-results th:first-child {
+  text-align: left;
+}
+.run-results tbody tr:hover {
+  background: #f9f8ff;
+}
+.run-results .indent {
+  color: var(--quiet);
+  padding-left: 12px;
+  font-size: 12px;
+}
+.run-results .durations tr > :nth-child(6) {
+  background: #f7f4ff;
+  color: #5831be;
+  font-weight: 600;
+}
+.run-results .durations thead tr > :nth-child(6) {
+  background: #efe9ff;
+}
+.run-results .thresholds tr > :not(:last-child) {
+  text-align: left;
+}
+.run-results .thresholds tr > :first-child {
+  width: 32%;
+}
+.run-results .thresholds tr > :nth-child(2) {
+  width: 25%;
+}
+.run-results .terminal pre {
+  margin: 0;
+  max-height: 73vh;
+  padding: 18px;
+  font: 13px/1.6 var(--mono);
+  overflow: auto;
+  tab-size: 2;
+}
+.run-results .frameArea {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: auto;
+  height: max(740px, calc(100vh - 350px));
+  background: white;
+}
+.run-results .frameArea iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  zoom: 0.8;
+}
+.run-results .full {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  padding: 0 16px 16px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+.run-results .full .frameArea {
+  height: auto;
+  flex: 1;
+}
+.run-results .full iframe {
+  zoom: 1;
+  width: 100%;
+  height: 100%;
+}
+.run-results .waiting {
+  text-align: center;
+  padding: 80px 20px;
+  margin-top: 18px;
+  border-radius: 12px;
+  background: #f8f8fc;
+}
+.run-results .waiting > svg {
+  color: var(--purple);
+  margin-bottom: 10px;
+}
+.run-results .waiting p {
+  max-width: 450px;
+  margin: 6px auto 0;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.run-results .terminal pre {
+  color: #ebedf9;
+  background: #191c30;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  border: none;
+  border-radius: 0;
+  max-width: 100%;
+}
+.result-tabs,
+.result-tabs button,
+.run-results .toolbar,
+.run-results .switch,
+.run-results .toolbar button,
+.run-results .buttons,
+.run-results .block summary,
+.run-results .passed {
+  display: flex;
+  align-items: center;
+}
+.result-tabs button {
+  background: transparent;
+}
+.run-results .toolbar button {
+  justify-content: center;
+  gap: 6px;
+}
+.run-results .numbers strong {
+  overflow-wrap: anywhere;
+}
+.run-results .full:fullscreen {
+  width: 100%;
+  height: 100%;
+}
+.run-results .livepanel iframe {
+  zoom: 1;
+}
+
+.runinfo:has(~ .result-tabs) {
+  border: 0;
+  padding-bottom: 0;
+}
+#panel-monitor {
+  padding-top: 16px;
+}
+.run-results .frameArea[hidden] {
+  display: none;
+}
+@media (max-width: 1180px) {
+  .run-results .numbers > div {
+    padding: 0 10px;
+  }
+  .run-results .numbers small {
+    font-size: 12px;
+  }
+  .run-results .numbers strong {
+    font-size: 22px;
+  }
+  .run-results th,
+  .run-results td {
+    padding: 8px;
+  }
+  .result-tabs {
+    gap: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .result-tabs {
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: space-between;
+  }
+  .result-tabs button {
+    font-size: 12px;
+    justify-content: center;
+    gap: 4px;
+    padding: 11px 1px;
+  }
+  .result-tabs svg {
+    display: none;
+  }
+  .run-results .numbers {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 0;
+    gap: 15px 0;
+  }
+  .run-results .numbers > div:nth-child(3) {
+    border: 0;
+  }
+  .run-results .numbers > div {
+    padding: 0 12px;
+  }
+  .run-results .numbers small {
+    font-size: 12px;
+  }
+  .run-results .numbers strong {
+    font-size: 21px;
+  }
+  .run-results .toolbar {
+    margin: 14px 0;
+  }
+  .run-results .toolbar button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .run-results .switch button {
+    padding: 4px 8px;
+  }
+  .run-results .toolbar .buttons span,
+  .run-results .toolbar .save span {
+    display: none;
+  }
+  .run-results .block h3,
+  .run-results .toolbar h3 {
+    font-size: 14px;
+  }
+  .run-results .block summary {
+    gap: 4px;
+  }
+  .run-results .block summary > span {
+    font-size: 11px;
+  }
+  .run-results .terminal pre {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .run-results .frameArea iframe {
+    zoom: 0.66;
+    min-width: 830px;
+  }
+  .run-results .frameArea {
+    height: 69vh;
+  }
+  .run-results .thresholds th,
+  .run-results .thresholds td,
+  .run-results .thresholds code {
+    font-size: 11px;
+    padding: 7px 4px;
+  }
+  .run-results .thresholds td code {
+    padding: 0;
+  }
+}
+@media (max-width: 400px) {
+  .run-results .switch button svg {
+    display: none;
+  }
+  .result-tabs button {
+    font-size: 11px;
+  }
+  .result-tabs {
+    gap: 4px;
+  }
+  .run-results .thresholds .passed i {
+    display: none;
+  }
+}
